@@ -31,7 +31,7 @@ export function parseSpurGearModelParams(raw: RawModelprinterParams) {
     const [name, value] = parseGearToken(token)
     let property: string
     let parsed: unknown
-    if (name in lengths) {
+    if (Object.hasOwn(lengths, name)) {
       property = lengths[name as keyof typeof lengths]
       parsed = value
     } else if (name === "teeth" || name === "segments") {

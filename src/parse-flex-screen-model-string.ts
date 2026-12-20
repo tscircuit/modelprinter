@@ -163,7 +163,9 @@ export const parseFlexScreenModelParams = (
     const match = part.match(/^([a-zA-Z]+)(.*)$/)
     if (!match) continue
     const token = match[1]!.toLowerCase()
-    const selected = orientationTokens[token]
+    const selected = Object.hasOwn(orientationTokens, token)
+      ? orientationTokens[token]
+      : undefined
     if (!selected) continue
     if (match[2] !== "") {
       throw new Error(`FlexScreen token "${token}" does not accept a value`)
@@ -185,13 +187,15 @@ export const parseFlexScreenModelParams = (
       continue
     }
 
-    const tokenOrientation = orientationTokens[token]
+    const tokenOrientation = Object.hasOwn(orientationTokens, token)
+      ? orientationTokens[token]
+      : undefined
     if (tokenOrientation) {
       assertBareToken(value, token)
       continue
     }
 
-    if (token in booleanTokens) {
+    if (Object.hasOwn(booleanTokens, token)) {
       assertBareToken(value, token)
       const [property, enabled] =
         booleanTokens[token as keyof typeof booleanTokens]
@@ -199,7 +203,9 @@ export const parseFlexScreenModelParams = (
       continue
     }
 
-    const colorProperty = colorProperties[token as keyof typeof colorProperties]
+    const colorProperty = Object.hasOwn(colorProperties, token)
+      ? colorProperties[token as keyof typeof colorProperties]
+      : undefined
     if (colorProperty) {
       props[colorProperty] = unwrapFunctionValue(value, token)
       continue
@@ -210,7 +216,9 @@ export const parseFlexScreenModelParams = (
       continue
     }
 
-    const lengthProperty = lengthTokenToProperty[token]
+    const lengthProperty = Object.hasOwn(lengthTokenToProperty, token)
+      ? lengthTokenToProperty[token]
+      : undefined
     if (lengthProperty) {
       props[lengthProperty] = value
       continue
@@ -221,12 +229,19 @@ export const parseFlexScreenModelParams = (
       continue
     }
 
-    const integerProperty = integerTokenToProperty[token]
+    const integerProperty = Object.hasOwn(integerTokenToProperty, token)
+      ? integerTokenToProperty[token]
+      : undefined
     if (integerProperty) {
-      const parsed = Number(value)
+      const parsed =
+        typeof value === "number"
+          ? value
+          : typeof value === "string" && /^\d+$/.test(value)
+            ? Number(value)
+            : Number.NaN
       if (!Number.isInteger(parsed) || parsed < 1) {
         throw new Error(
-          `Invalid positive integer in FlexScreen token "${token}${String(value)}"`,
+          `Invalid positive integer in FlexScreen token "${token}${value === true ? "" : String(value)}"`,
         )
       }
       props[integerProperty] = parsed

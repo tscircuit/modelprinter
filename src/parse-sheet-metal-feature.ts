@@ -13,13 +13,14 @@ export function parseSheetMetalFeature(
   const match = feature.match(/^(hole|slot)[1-9]\d*\(([^()]+)\)$/)
   if (!match) throw new Error(`Invalid sheet metal feature "${feature}"`)
   const kind = match[1]!
-  const values: Record<string, string> = {}
+  const values: Record<string, string> = Object.create(null)
   for (const token of match[2]!.split("_")) {
     const parameter = token.match(
       /^(leftofcenter|rightofcenter|abovecenter|belowcenter|r|d|l|w)([0-9.].*)$/,
     )
     const key = parameter?.[1] ?? token
-    if (key in values) throw new Error(`Duplicate ${key} in ${feature}`)
+    if (Object.hasOwn(values, key))
+      throw new Error(`Duplicate ${key} in ${feature}`)
     values[key] = parameter?.[2] ?? ""
   }
   const allowed = new Set([

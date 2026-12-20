@@ -43,7 +43,9 @@ export const parseModelStringParams = (
   for (const part of parts.slice(1)) {
     if (!part) throw new Error("Model strings cannot contain empty tokens")
     const parsed = parsePart(part)
-    if (!parsed) throw new Error(`Invalid model string token "${part}"`)
+    if (!parsed || parsed.fn === "fn" || parsed.fn === "string") {
+      throw new Error(`Invalid model string token "${part}"`)
+    }
     params[parsed.fn] = parsed.value ?? true
   }
 

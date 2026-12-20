@@ -64,10 +64,10 @@ export function parseNemaMotorModelParams(raw: RawModelprinterParams) {
     const name = match[1]!.toLowerCase(),
       value = match[2]!
     let property: string, parsed: unknown
-    if (name in lengths) {
+    if (Object.hasOwn(lengths, name)) {
       property = lengths[name as keyof typeof lengths]
       parsed = value
-    } else if (name in flags) {
+    } else if (Object.hasOwn(flags, name)) {
       if (value) throw new Error(`NEMA flag "${name}" does not accept a value`)
       property = flags[name as keyof typeof flags]
       parsed = true
